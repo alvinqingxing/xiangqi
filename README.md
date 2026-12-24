@@ -1,5 +1,7 @@
 # Xiangqi — Chinese Chess
 
+**Live site:** [xiangqionline.net](https://xiangqionline.net)
+
 An offline-ready Progressive Web App for playing traditional **Xiangqi** (Chinese Chess) built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and a dedicated Web Worker minimax engine. No backend or API keys required.
 
 ## Features
