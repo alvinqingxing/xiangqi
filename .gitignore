@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+build/
+dist/
+coverage/
+
+# Environment & secrets
+.env*
+!.env.example
+
+# Editor, OS & AI tool directories
+.aistudio/
+.antigravity/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

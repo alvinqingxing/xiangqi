@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    background-color: #ece5d8;
+    color: #23160e;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Fluid container-query scaling for board piece glyphs (with viewport fallback) */
+.xiangqi-board-surface {
+  container-type: inline-size;
+}
+
+.xiangqi-piece-glyph {
+  font-size: clamp(16px, 3.85vw, 32px);
+}
+
+.xiangqi-piece-sublabel {
+  font-size: clamp(7px, 1.4vw, 10px);
+}
+
+@supports (font-size: 1cqi) {
+  .xiangqi-piece-glyph {
+    font-size: clamp(14px, 5.1cqi, 33px);
+  }
+
+  .xiangqi-piece-sublabel {
+    font-size: clamp(7px, 1.55cqi, 10px);
+  }
+}
+
+/* Native <dialog> modal scroll containment & backdrop styling */
+dialog.xiangqi-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: visible;
+}
+
+dialog.xiangqi-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.xiangqi-dialog::backdrop {
+  background: rgba(18, 12, 8, 0.5);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
