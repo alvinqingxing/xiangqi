@@ -78,7 +78,7 @@ npm run clean
 
 ## Credits
 
-Created by [Alvin Lim Cheng Hin](https://alvinlim.dev).
+Created by [Alvin Cheng-Hin Lim](https://alvinlim.dev).
 
 ## License
 
