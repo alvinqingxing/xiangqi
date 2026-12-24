@@ -7,6 +7,10 @@ coverage/
 # Environment & secrets
 .env*
 !.env.example
+.dev.vars*
+
+# Cloudflare Wrangler
+.wrangler/
 
 # Editor, OS & AI tool directories
 .aistudio/
