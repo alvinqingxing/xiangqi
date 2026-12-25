@@ -51,7 +51,7 @@ export const FenModal: React.FC<FenModalProps> = ({
   };
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy="fen-modal-title" className="w-full max-w-xl">
+    <Modal open={open} onClose={onClose} labelledBy="fen-modal-title" className="max-w-xl">
       <div className="max-h-[86dvh] w-full overflow-y-auto rounded-xl border border-[#3B2618]/15 bg-[#FAF6EE] p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-[#3B2618]/12 pb-4">
           <div>

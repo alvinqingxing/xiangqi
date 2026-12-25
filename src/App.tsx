@@ -965,7 +965,7 @@ export default function App() {
         open={showGameOverBanner && gameResult.status !== 'playing'}
         onClose={() => setShowGameOverBanner(false)}
         labelledBy="game-over-title"
-        className="w-full max-w-sm"
+        className="max-w-sm"
       >
         <div className="w-full rounded-xl border border-[#3B2618]/15 bg-[#FAF6EE] p-6 text-center shadow-2xl">
           <div

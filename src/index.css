@@ -39,25 +39,28 @@
 }
 
 /* Native <dialog> modal scroll containment & backdrop styling */
-dialog.xiangqi-dialog {
-  margin: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  max-width: calc(100vw - 2rem);
-  max-height: calc(100dvh - 2rem);
-  overflow: visible;
-}
+@layer components {
+  dialog.xiangqi-dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    width: calc(100% - 2rem);
+    max-width: calc(100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: visible;
+  }
 
-dialog.xiangqi-dialog:modal {
-  overscroll-behavior: contain;
-}
+  dialog.xiangqi-dialog:modal {
+    overscroll-behavior: contain;
+  }
 
-dialog.xiangqi-dialog::backdrop {
-  background: rgba(18, 12, 8, 0.5);
-  backdrop-filter: blur(2px);
-  overflow: hidden;
-  overscroll-behavior: contain;
+  dialog.xiangqi-dialog::backdrop {
+    background: rgba(18, 12, 8, 0.5);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

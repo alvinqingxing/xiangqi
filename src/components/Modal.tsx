@@ -18,7 +18,7 @@ export const Modal: React.FC<ModalProps> = ({
   open,
   onClose,
   labelledBy,
-  className = 'w-full max-w-md',
+  className = 'max-w-md',
   children,
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);

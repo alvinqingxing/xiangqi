@@ -38,7 +38,7 @@ export const PWAInstallButton: React.FC = () => {
           open={showIOSGuide}
           onClose={() => setShowIOSGuide(false)}
           labelledBy="ios-install-title"
-          className="w-full max-w-sm"
+          className="max-w-sm"
         >
           <div className="w-full rounded-xl border border-[#3B2618]/15 bg-[#FAF6EE] p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
