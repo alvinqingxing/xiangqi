@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'Xiangqi',
           short_name: 'Xiangqi',
           description:
-            'Play traditional Xiangqi (Chinese chess) against a computer opponent or in local 2-player mode, with minimax hints, traditional notation, FEN support, and full offline PWA support.',
+            'Play traditional Xiangqi (Chinese chess) against a computer opponent or in local 2-player mode, with move hints, traditional notation, FEN support, and full offline PWA support.',
           theme_color: '#2E1E14',
           background_color: '#ECE5D8',
           display: 'standalone',

@@ -13,14 +13,10 @@ interface NewGameModalProps {
   onClose: () => void;
 }
 
-const DIFFICULTIES: Array<{ value: Difficulty; label: string; detail: string }> = [
-  { value: 'easy', label: 'Easy', detail: 'Depth 2 search with natural variety for relaxed play' },
-  { value: 'medium', label: 'Medium', detail: 'Depth 3 alpha-beta search with classical opening book' },
-  {
-    value: 'hard',
-    label: 'Hard',
-    detail: 'Iterative deepening up to depth 5 with transposition table & quiescence',
-  },
+const DIFFICULTIES: Array<{ value: Difficulty; label: string }> = [
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' },
 ];
 
 export const NewGameModal: React.FC<NewGameModalProps> = ({
@@ -142,7 +138,7 @@ export const NewGameModal: React.FC<NewGameModalProps> = ({
 
               <div>
                 <span className="block text-sm font-medium text-[#23160E]">Computer strength</span>
-                <div className="mt-2 space-y-2">
+                <div className="mt-2 grid grid-cols-3 gap-2.5">
                   {DIFFICULTIES.map((item) => {
                     const selected = difficulty === item.value;
                     return (
@@ -151,14 +147,13 @@ export const NewGameModal: React.FC<NewGameModalProps> = ({
                         type="button"
                         onClick={() => setDifficulty(item.value)}
                         aria-pressed={selected}
-                        className={`flex w-full flex-col rounded-lg border px-4 py-2.5 text-left transition-colors ${
+                        className={`rounded-lg border px-3 py-2.5 text-center text-sm font-medium transition-colors ${
                           selected
                             ? 'border-[#0F766E] bg-[#0F766E]/10 text-[#113D3A]'
-                            : 'border-[#3B2618]/15 bg-[#F4EEE2] text-[#2E1E14] hover:bg-[#EAE1D0]'
+                            : 'border-[#3B2618]/18 bg-[#F4EEE2] text-[#3B2618] hover:bg-[#EAE1D0]'
                         }`}
                       >
-                        <span className="text-sm font-semibold">{item.label}</span>
-                        <span className="mt-0.5 text-xs text-[#5E4B3C]">{item.detail}</span>
+                        {item.label}
                       </button>
                     );
                   })}

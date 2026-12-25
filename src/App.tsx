@@ -769,17 +769,22 @@ export default function App() {
       {/* Clean single-row top bar */}
       <header className="border-b border-[#3B2618]/12 bg-[#F5F0E6]/90 backdrop-blur-sm">
         <div className="mx-auto flex h-15 max-w-[1240px] items-center justify-between gap-6 px-4 sm:px-6">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="shrink-0 whitespace-nowrap text-xl font-semibold tracking-tight text-[#23160E]"
-            style={{ fontFamily: "'Fraunces', Georgia, serif" }}
-          >
-            Xiangqi
-          </a>
+          <div className="flex min-w-0 items-baseline gap-2.5">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="shrink-0 whitespace-nowrap text-xl font-semibold tracking-tight text-[#23160E]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              Xiangqi
+            </a>
+            <span className="hidden truncate text-xs text-[#7D6B5B] sm:inline">
+              Traditional Chinese Chess
+            </span>
+          </div>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-[#5E4B3C] sm:flex">
             <button
@@ -935,18 +940,6 @@ export default function App() {
 
       {/* Quiet footer */}
       <footer className="mx-auto max-w-[1240px] px-4 pb-8 pt-2 text-center text-xs text-[#7D6B5B]">
-        <span>Traditional Chinese chess</span>
-        <span aria-hidden="true" className="mx-2">·</span>
-        <span>Iterative-deepening minimax opponent</span>
-        <span aria-hidden="true" className="mx-2">·</span>
-        <button
-          type="button"
-          onClick={() => setShowRules(true)}
-          className="underline-offset-2 hover:text-[#23160E] hover:underline"
-        >
-          Piece rules
-        </button>
-        <span aria-hidden="true" className="mx-2">·</span>
         <span>
           Created by{' '}
           <a
