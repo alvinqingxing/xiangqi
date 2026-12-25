@@ -771,7 +771,7 @@ export default function App() {
   const materialDiff = (boardMaterial.red - boardMaterial.black) / 100;
   const materialSummary =
     Math.abs(materialDiff) < 0.01
-      ? 'Equal material'
+      ? 'Even'
       : materialDiff > 0
         ? `Red +${materialDiff.toFixed(0)}`
         : `Black +${Math.abs(materialDiff).toFixed(0)}`;
