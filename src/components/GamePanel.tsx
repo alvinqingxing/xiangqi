@@ -265,7 +265,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({
                 ? 'Evaluating moves...'
                 : hintActive
                   ? 'Hide hint'
-                  : 'Hint (minimax best move)'}
+                  : 'Hint'}
             </span>
           </button>
 
