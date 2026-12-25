@@ -836,7 +836,7 @@ export default function App() {
             <img
               src="/icon.svg"
               alt=""
-              className="h-9 w-9 shrink-0 rounded-xl shadow-xs"
+              className="h-9 w-9 shrink-0 rounded-[7px] shadow-xs"
             />
             <span className="flex flex-col leading-none">
               <span
