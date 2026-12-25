@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Lightbulb, RotateCcw } from 'lucide-react';
+import { Loader2, Play } from 'lucide-react';
 import { XiangqiBoard } from './components/XiangqiBoard';
 import { GamePanel } from './components/GamePanel';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { RulesModal } from './components/RulesModal';
-import { NewGameModal } from './components/NewGameModal';
 import { FenModal } from './components/FenModal';
 import { Modal } from './components/Modal';
+import { useColorScheme } from './hooks/useColorScheme';
 import {
   Board,
   Difficulty,
@@ -23,6 +23,7 @@ import {
   Square,
 } from './game/types';
 import {
+  PIECE_NAME,
   applyMove,
   boardToKey,
   createInitialBoard,
@@ -33,6 +34,7 @@ import {
   getMaterialScore,
   isInCheck,
   oppositeSide,
+  squareToCoord,
 } from './game/xiangqi';
 import { formatMoveTraditional } from './game/notation';
 import { boardToFen } from './game/fen';
@@ -118,9 +120,9 @@ export default function App() {
 
   // Modals
   const [showRules, setShowRules] = useState(false);
-  const [showNewGame, setShowNewGame] = useState(false);
   const [showFen, setShowFen] = useState(false);
   const [showGameOverBanner, setShowGameOverBanner] = useState(false);
+  const { isDark, toggle: toggleColorScheme } = useColorScheme();
 
   // Refs for Web Worker lifecycle, request cancellation, and safe reading inside async callbacks
   const workerRef = useRef<Worker | null>(null);
@@ -628,7 +630,6 @@ export default function App() {
       setHintResult(null);
       setGameResult(PLAYING_RESULT);
       setShowGameOverBanner(false);
-      setShowNewGame(false);
     },
     [resetWorker]
   );
@@ -709,7 +710,7 @@ export default function App() {
   }, []);
 
   // Keyboard shortcuts (native <dialog> handles Escape for open modals)
-  const anyModalOpen = showRules || showNewGame || showFen || showGameOverBanner;
+  const anyModalOpen = showRules || showFen || showGameOverBanner;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (anyModalOpen) return;
@@ -764,71 +765,228 @@ export default function App() {
           ? 'Victory'
           : 'Defeat';
 
-  return (
-    <div className="min-h-screen bg-[#ECE5D8] text-[#23160E]">
-      {/* Clean single-row top bar */}
-      <header className="border-b border-[#3B2618]/12 bg-[#F5F0E6]/90 backdrop-blur-sm">
-        <div className="mx-auto flex h-15 max-w-[1240px] items-center justify-between gap-6 px-4 sm:px-6">
-          <div className="flex min-w-0 items-baseline gap-2.5">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="shrink-0 whitespace-nowrap text-xl font-semibold tracking-tight text-[#23160E]"
-              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
-            >
-              Xiangqi
-            </a>
-            <span className="hidden truncate text-xs text-[#7D6B5B] sm:inline">
-              Traditional Chinese Chess
-            </span>
-          </div>
+  const activePly = viewPly ?? totalPlies;
+  const difficultyLabel =
+    settings.difficulty.charAt(0).toUpperCase() + settings.difficulty.slice(1);
+  const materialDiff = (boardMaterial.red - boardMaterial.black) / 100;
+  const materialSummary =
+    Math.abs(materialDiff) < 0.01
+      ? 'Equal material'
+      : materialDiff > 0
+        ? `Red +${materialDiff.toFixed(0)}`
+        : `Black +${Math.abs(materialDiff).toFixed(0)}`;
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-[#5E4B3C] sm:flex">
+  const leftSide: Side = settings.gameMode === 'ai' ? settings.playerSide : 'red';
+  const rightSide: Side = oppositeSide(leftSide);
+  const leftName =
+    settings.gameMode === 'ai'
+      ? `You (${leftSide === 'red' ? 'Red' : 'Black'})`
+      : 'Red (1st)';
+  const rightName =
+    settings.gameMode === 'ai' ? `AI · ${difficultyLabel}` : 'Black (2nd)';
+  const leftCaptures = leftSide === 'red' ? capturedByRed.length : capturedByBlack.length;
+  const rightCaptures = rightSide === 'red' ? capturedByRed.length : capturedByBlack.length;
+
+  const centerStatusTitle = isReviewing
+    ? `Reviewing move ${Math.ceil(activePly / 2)}`
+    : gameResult.status !== 'playing'
+      ? gameResult.winner
+        ? `${gameResult.winner === 'red' ? 'Red' : 'Black'} wins`
+        : 'Draw'
+      : isComputerThinking
+        ? 'AI thinking...'
+        : inCheckSide
+          ? `${inCheckSide === 'red' ? 'Red' : 'Black'} in check`
+          : `${displayedSnapshot.turn === 'red' ? 'Red' : 'Black'} to play`;
+
+  const centerStatusSubtitle =
+    gameResult.status !== 'playing' && !isReviewing
+      ? gameResult.reason
+      : settings.gameMode === 'ai'
+        ? `vs AI · ${difficultyLabel} · ${materialSummary}`
+        : `2-Player Local · ${materialSummary}`;
+
+  const lastMoveRecord = displayedSnapshot.history[displayedSnapshot.history.length - 1] ?? null;
+  const lastMoveText = lastMoveRecord
+    ? settings.notationStyle === 'traditional' && lastMoveRecord.traditionalNotation
+      ? lastMoveRecord.traditionalNotation
+      : lastMoveRecord.notation
+    : null;
+
+  const recommendedMoveText = hintResult
+    ? settings.notationStyle === 'traditional' && hintResult.candidates[0]?.traditionalNotation
+      ? `${hintResult.candidates[0].traditionalNotation} (${squareToCoord(hintResult.bestMove.from)}→${squareToCoord(hintResult.bestMove.to)})`
+      : `${PIECE_NAME[hintResult.bestPiece.type]} ${squareToCoord(hintResult.bestMove.from)} → ${squareToCoord(hintResult.bestMove.to)}`
+    : null;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
+      {/* Go Dojo–inspired 3-zone top bar */}
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-chrome)]">
+        <div className="mx-auto flex min-h-16 max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+          {/* Left: App Icon + Title + Subtitle */}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex shrink-0 items-center gap-2.5"
+          >
+            <img
+              src="/icon.svg"
+              alt=""
+              className="h-9 w-9 shrink-0 rounded-xl shadow-xs"
+            />
+            <span className="flex flex-col leading-none">
+              <span
+                className="text-lg font-bold tracking-tight text-[var(--text-primary)]"
+                style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+              >
+                Xiangqi
+              </span>
+              <span className="mt-1 text-[10px] font-semibold tracking-[0.11em] uppercase text-[var(--text-muted)]">
+                Traditional Chinese Chess
+              </span>
+            </span>
+          </a>
+
+          {/* Center: Mode Switcher Segmented Pill */}
+          <nav
+            aria-label="Game mode"
+            className="order-3 flex w-full justify-center sm:order-2 sm:w-auto"
+          >
+            <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
+              <button
+                type="button"
+                aria-pressed={settings.gameMode === 'ai'}
+                onClick={() => {
+                  if (settings.gameMode !== 'ai') {
+                    startNewGame('ai', settings.playerSide, settings.difficulty);
+                  }
+                }}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  settings.gameMode === 'ai'
+                    ? 'bg-[var(--bg-control)] text-[var(--text-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                Play vs AI
+              </button>
+              <button
+                type="button"
+                aria-pressed={settings.gameMode === 'local'}
+                onClick={() => {
+                  if (settings.gameMode !== 'local') {
+                    startNewGame('local', settings.playerSide, settings.difficulty);
+                  }
+                }}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  settings.gameMode === 'local'
+                    ? 'bg-[var(--bg-control)] text-[var(--text-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                2-Player Local
+              </button>
+            </div>
+          </nav>
+
+          {/* Right: Utility Actions */}
+          <div className="order-2 flex shrink-0 items-center gap-2 sm:order-3">
+            <PWAInstallButton />
             <button
               type="button"
               onClick={() => setShowRules(true)}
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-[#23160E] hover:underline underline-offset-4"
+              className="dojo-btn-outline rounded-lg px-3 py-1.5 text-sm font-medium sm:px-3.5"
             >
               Rules
             </button>
             <button
               type="button"
-              onClick={handleHintToggle}
-              disabled={!isHumanTurn}
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-[#23160E] hover:underline underline-offset-4 disabled:opacity-45"
+              onClick={() =>
+                setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
+              }
+              aria-pressed={settings.soundEnabled}
+              className="dojo-btn-outline rounded-lg px-3 py-1.5 text-sm font-medium sm:px-3.5"
             >
-              Hint
+              Sound: {settings.soundEnabled ? 'On' : 'Off'}
             </button>
             <button
               type="button"
-              onClick={() => setShowFen(true)}
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-[#23160E] hover:underline underline-offset-4"
+              onClick={toggleColorScheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="dojo-btn-outline rounded-lg px-3 py-1.5 text-sm font-medium sm:px-3.5"
             >
-              FEN
-            </button>
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-2.5">
-            <PWAInstallButton />
-            <button
-              type="button"
-              onClick={() => setShowNewGame(true)}
-              className="shrink-0 whitespace-nowrap rounded-lg bg-[#2E1E14] px-3.5 py-1.5 text-xs font-medium text-[#FAF6EE] transition-colors hover:bg-[#422C1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] sm:px-4 sm:py-2"
-            >
-              New Game
+              {isDark ? 'Light' : 'Dark'}
             </button>
           </div>
         </div>
       </header>
 
       {/* Main game workspace */}
-      <main className="mx-auto max-w-[1240px] px-3 py-4 sm:px-6 sm:py-7">
-        <div className="flex flex-col items-center gap-5 lg:flex-row lg:items-start lg:justify-center lg:gap-8">
-          {/* Dominant focal anchor: Tactile Xiangqi board */}
-          <div className="w-full max-w-[600px] lg:max-w-[min(640px,calc((100vh-120px)*0.9038))]">
+      <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 sm:px-6">
+        <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
+          {/* Left column: Player strip + Tactile board + Guidance/Hint strip */}
+          <div className="w-full max-w-[580px] lg:max-w-[min(580px,calc((100vh-200px)*0.9038))]">
+            {/* Player & Turn Status Strip */}
+            <div className="dojo-card mb-3 flex items-center justify-between gap-2 rounded-2xl px-4 py-3">
+              {/* Left Player */}
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-[#F4E6CA] text-xs font-bold shadow-xs ${
+                    leftSide === 'red'
+                      ? 'border-[#9E1B1B]/50 text-[#9E1B1B]'
+                      : 'border-[#1E1A17]/50 text-[#1E1A17]'
+                  }`}
+                  style={{ fontFamily: "'Noto Serif TC', Georgia, serif" }}
+                >
+                  {leftSide === 'red' ? '帥' : '將'}
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                    {leftName}
+                  </div>
+                  <div className="text-xs tabular-nums text-[var(--text-muted)]">
+                    Captures: {leftCaptures}
+                  </div>
+                </div>
+              </div>
+
+              {/* Center Turn / Status */}
+              <div className="min-w-0 text-center">
+                <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                  {centerStatusTitle}
+                </div>
+                <div className="truncate text-xs tabular-nums text-[var(--text-muted)]">
+                  {centerStatusSubtitle}
+                </div>
+              </div>
+
+              {/* Right Player */}
+              <div className="flex min-w-0 items-center justify-end gap-2.5">
+                <div className="min-w-0 text-right">
+                  <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                    {rightName}
+                  </div>
+                  <div className="text-xs tabular-nums text-[var(--text-muted)]">
+                    Captures: {rightCaptures}
+                  </div>
+                </div>
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-[#F4E6CA] text-xs font-bold shadow-xs ${
+                    rightSide === 'red'
+                      ? 'border-[#9E1B1B]/50 text-[#9E1B1B]'
+                      : 'border-[#1E1A17]/50 text-[#1E1A17]'
+                  }`}
+                  style={{ fontFamily: "'Noto Serif TC', Georgia, serif" }}
+                >
+                  {rightSide === 'red' ? '帥' : '將'}
+                </span>
+              </div>
+            </div>
+
+            {/* Xiangqi Board */}
             <XiangqiBoard
               board={displayedSnapshot.board}
               activeTurn={liveSnapshot.turn}
@@ -848,50 +1006,89 @@ export default function App() {
               onDragMove={handleDragMove}
             />
 
-            {/* Quick thumb action strip on mobile/tablet */}
-            <div className="mt-3 grid grid-cols-3 gap-2 lg:hidden">
-              <button
-                type="button"
-                onClick={handleHintToggle}
-                disabled={!isHumanTurn}
-                className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-45 ${
-                  hintActive
-                    ? 'bg-[#0F766E] text-[#FAF6EE]'
-                    : 'bg-[#2E1E14] text-[#FAF6EE]'
-                }`}
-              >
-                <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                <span>{hintActive ? 'Hide Hint' : 'Hint'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleUndo}
-                disabled={!canUndo}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#3B2618]/20 bg-[#FAF6EE] text-xs font-medium text-[#2E1E14] disabled:opacity-45"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Undo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFlipped((prev) => !prev)}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#3B2618]/20 bg-[#FAF6EE] text-xs font-medium text-[#2E1E14]"
-              >
-                <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
-                <span>Flip</span>
-              </button>
+            {/* Guidance / Hint Banner directly below the board */}
+            <div className="mt-3 flex min-h-[48px] items-center justify-between gap-3 rounded-xl border border-[var(--border-banner)] bg-[var(--bg-banner)] px-4 py-2.5 text-sm text-[var(--text-secondary)]">
+              {isReviewing ? (
+                <>
+                  <span>
+                    Reviewing ply <strong className="text-[var(--text-primary)]">{activePly}</strong>{' '}
+                    of {totalPlies}.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPly(null)}
+                    className="dojo-btn-outline shrink-0 rounded-lg px-3 py-1 text-xs font-medium"
+                  >
+                    Return to live
+                  </button>
+                </>
+              ) : hintActive && hintLoading ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
+                  <span>Finding recommended move...</span>
+                </span>
+              ) : hintActive && recommendedMoveText ? (
+                <>
+                  <span className="min-w-0 truncate">
+                    Recommended move:{' '}
+                    <strong className="font-semibold tabular-nums text-[var(--text-primary)]">
+                      {recommendedMoveText}
+                    </strong>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!isHumanTurn}
+                    onClick={handleApplyHint}
+                    className="dojo-btn-accent inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-45"
+                  >
+                    <Play className="h-3 w-3" aria-hidden="true" />
+                    <span>Play move</span>
+                  </button>
+                </>
+              ) : gameResult.status !== 'playing' ? (
+                <>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">{gameOverHeadline}</strong> —{' '}
+                    {gameResult.reason}.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      startNewGame(settings.gameMode, settings.playerSide, settings.difficulty)
+                    }
+                    className="dojo-btn-accent shrink-0 rounded-lg px-3 py-1 text-xs font-medium"
+                  >
+                    Play Again
+                  </button>
+                </>
+              ) : inCheckSide ? (
+                <span className="font-medium text-[var(--danger)]">
+                  {inCheckSide === 'red' ? 'Red' : 'Black'} is in check — defend the General.
+                </span>
+              ) : lastMoveText ? (
+                <span>
+                  Last move:{' '}
+                  <strong className="font-semibold tabular-nums text-[var(--text-primary)]">
+                    {lastMoveText}
+                  </strong>
+                </span>
+              ) : (
+                <span>
+                  {settings.gameMode === 'local' || settings.playerSide === 'red'
+                    ? 'Select or drag a Red piece to play your opening move.'
+                    : 'Waiting for Red to play the opening move.'}
+                </span>
+              )}
             </div>
           </div>
 
-          {/* Control, minimax hint & interactive move history side panel */}
+          {/* Right column: Game Controls, Match Setup & Move Log */}
           <GamePanel
             gameMode={settings.gameMode}
             turn={displayedSnapshot.turn}
             playerSide={settings.playerSide}
             isComputerThinking={isComputerThinking}
-            inCheckSide={inCheckSide}
             gameResult={gameResult}
-            boardMaterial={boardMaterial}
             capturedByRed={capturedByRed}
             capturedByBlack={capturedByBlack}
             history={liveSnapshot.history}
@@ -899,22 +1096,18 @@ export default function App() {
             totalPlies={totalPlies}
             hintActive={hintActive}
             hintLoading={hintLoading}
-            hintResult={hintResult}
             canUndo={canUndo}
             settings={settings}
             stats={stats}
             onHintToggle={handleHintToggle}
-            onApplyHint={handleApplyHint}
             onUndo={handleUndo}
             onFlip={() => setFlipped((prev) => !prev)}
             onResign={handleResign}
-            onNewGame={() => setShowNewGame(true)}
+            onStartNewGame={startNewGame}
+            onOpenRules={() => setShowRules(true)}
             onOpenFen={() => setShowFen(true)}
             onSelectPly={handleSelectPly}
             onDifficultyChange={handleDifficultyChange}
-            onToggleSound={() =>
-              setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
-            }
             onToggleSubLabels={() =>
               setSettings((prev) => ({ ...prev, showSubLabels: !prev.showSubLabels }))
             }
@@ -938,15 +1131,15 @@ export default function App() {
         </div>
       </main>
 
-      {/* Quiet footer */}
-      <footer className="mx-auto max-w-[1240px] px-4 pb-8 pt-2 text-center text-xs text-[#7D6B5B]">
+      {/* Go Dojo–style full-width footer */}
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-chrome)] py-4 text-center text-xs text-[var(--text-muted)]">
         <span>
-          Created by{' '}
+          An app from{' '}
           <a
             href="https://alvinlim.dev"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-[#5E4B3C] underline decoration-[#5E4B3C]/35 underline-offset-2 transition-colors hover:text-[#23160E]"
+            className="font-semibold text-[var(--accent-text)] transition-colors hover:underline underline-offset-2"
           >
             alvinlim.dev
           </a>
@@ -960,7 +1153,7 @@ export default function App() {
         labelledBy="game-over-title"
         className="max-w-sm"
       >
-        <div className="w-full rounded-xl border border-[#3B2618]/15 bg-[#FAF6EE] p-6 text-center shadow-2xl">
+        <div className="dojo-card w-full rounded-2xl p-6 text-center shadow-2xl">
           <div
             className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#3B2618]/25 bg-[#F4E6CA] text-3xl font-bold shadow-sm"
             style={{
@@ -981,13 +1174,13 @@ export default function App() {
           </div>
           <h1
             id="game-over-title"
-            className="mt-4 text-2xl font-semibold text-[#23160E]"
+            className="mt-4 text-2xl font-semibold text-[var(--text-primary)]"
             style={{ fontFamily: "'Fraunces', Georgia, serif" }}
           >
             {gameOverHeadline}
           </h1>
-          <p className="mt-1.5 text-sm text-[#5E4B3C]">{gameResult.reason}</p>
-          <p className="mt-3 text-xs tabular-nums text-[#7D6B5B]">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{gameResult.reason}</p>
+          <p className="mt-3 text-xs tabular-nums text-[var(--text-muted)]">
             {Math.ceil(liveSnapshot.history.length / 2)} moves
             {settings.gameMode === 'ai'
               ? ` · Record ${stats.wins}W / ${stats.losses}L / ${stats.draws}D`
@@ -997,7 +1190,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowGameOverBanner(false)}
-              className="flex-1 rounded-lg border border-[#3B2618]/18 bg-[#F4EEE2] py-2.5 text-sm font-medium text-[#2E1E14] transition-colors hover:bg-[#EAE1D0]"
+              className="dojo-btn-outline flex-1 rounded-lg py-2.5 text-sm font-medium"
             >
               Review Board
             </button>
@@ -1007,7 +1200,7 @@ export default function App() {
               onClick={() =>
                 startNewGame(settings.gameMode, settings.playerSide, settings.difficulty)
               }
-              className="flex-1 rounded-lg bg-[#9E1B1B] py-2.5 text-sm font-medium text-[#FAF6EE] transition-colors hover:bg-[#841616]"
+              className="dojo-btn-accent flex-1 rounded-lg py-2.5 text-sm font-medium"
             >
               Play Again
             </button>
@@ -1016,15 +1209,6 @@ export default function App() {
       </Modal>
 
       <RulesModal open={showRules} onClose={() => setShowRules(false)} />
-      <NewGameModal
-        open={showNewGame}
-        initialMode={settings.gameMode}
-        initialSide={settings.playerSide}
-        initialDifficulty={settings.difficulty}
-        stats={stats}
-        onStart={startNewGame}
-        onClose={() => setShowNewGame(false)}
-      />
       <FenModal
         open={showFen}
         currentFen={currentFen}

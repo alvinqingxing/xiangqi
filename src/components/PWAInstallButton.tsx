@@ -14,10 +14,10 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={() => void install()}
-        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#3B2618]/20 bg-[#FBF7F0] px-3 py-1.5 text-xs font-medium text-[#2A1B12] transition-colors hover:bg-[#EFE7DA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+        className="dojo-btn-accent inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
-        Install App
+        <span>Install App</span>
       </button>
     );
   }
@@ -28,10 +28,10 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#3B2618]/20 bg-[#FBF7F0] px-3 py-1.5 text-xs font-medium text-[#2A1B12] transition-colors hover:bg-[#EFE7DA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+          className="dojo-btn-accent inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
         >
           <Share className="h-3.5 w-3.5" aria-hidden="true" />
-          Install App
+          <span>Install App</span>
         </button>
 
         <Modal
@@ -40,30 +40,42 @@ export const PWAInstallButton: React.FC = () => {
           labelledBy="ios-install-title"
           className="max-w-sm"
         >
-          <div className="w-full rounded-xl border border-[#3B2618]/15 bg-[#FAF6EE] p-6 shadow-xl">
+          <div className="dojo-card w-full rounded-2xl p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
-              <h1 id="ios-install-title" className="text-lg font-semibold text-[#23160E]">
+              <h1
+                id="ios-install-title"
+                className="text-lg font-semibold text-[var(--text-primary)]"
+              >
                 Install on iPhone or iPad
               </h1>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
                 aria-label="Close install instructions"
-                className="rounded-md p-1 text-[#6B5748] hover:bg-[#EAE2D3] hover:text-[#23160E]"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <ol className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#4E3B2E]">
-              <li>1. Tap the <strong>Share</strong> icon in Safari&apos;s toolbar.</li>
-              <li>2. Scroll down and select <strong>Add to Home Screen</strong>.</li>
-              <li>3. Tap <strong>Add</strong> to play offline anytime.</li>
+            <ol className="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <li>
+                1. Tap the <strong className="text-[var(--text-primary)]">Share</strong> icon in
+                Safari&apos;s toolbar.
+              </li>
+              <li>
+                2. Scroll down and select{' '}
+                <strong className="text-[var(--text-primary)]">Add to Home Screen</strong>.
+              </li>
+              <li>
+                3. Tap <strong className="text-[var(--text-primary)]">Add</strong> to play offline
+                anytime.
+              </li>
             </ol>
             <button
               type="button"
               autoFocus
               onClick={() => setShowIOSGuide(false)}
-              className="mt-5 w-full rounded-lg bg-[#2E1E14] py-2.5 text-sm font-medium text-[#FAF6EE] transition-colors hover:bg-[#3F2A1D]"
+              className="dojo-btn-accent mt-5 w-full rounded-lg py-2.5 text-sm font-medium"
             >
               Done
             </button>

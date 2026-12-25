@@ -10,9 +10,9 @@ export const OfflineIndicator: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-2 rounded-lg border border-[#3B2618]/20 bg-[#2E1E14] px-3.5 py-2 text-xs font-medium text-[#FAF6EE] shadow-lg"
+      className="dojo-card fixed bottom-4 left-4 z-50 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] shadow-lg"
     >
-      <WifiOff className="h-3.5 w-3.5 text-[#E8C88E]" aria-hidden="true" />
+      <WifiOff className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
       <span>Offline mode — local play ready</span>
     </div>
   );
