@@ -29,7 +29,6 @@ import {
   Side,
 } from '../game/types';
 import { PIECE_HANZI, PIECE_NAME, getMaterialScore, squareToCoord } from '../game/xiangqi';
-import { formatEvalScore } from '../game/minimax';
 
 interface GamePanelProps {
   gameMode: GameMode;
@@ -233,11 +232,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({
           </div>
           <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-[#6B5748]">
             <span>Red</span>
-            <span>
-              {hintActive && hintResult && !isReviewing
-                ? `Minimax ${formatEvalScore(hintResult.redScore)} (Red perspective)`
-                : 'Position balance'}
-            </span>
+            <span>Position balance</span>
             <span>Black</span>
           </div>
         </div>
@@ -289,61 +284,26 @@ export const GamePanel: React.FC<GamePanelProps> = ({
         </div>
       </section>
 
-      {/* Minimax Hint Evaluation Panel */}
+      {/* Hint Panel */}
       {hintActive && !isReviewing && (
         <section className="rounded-xl border border-[#0F766E]/25 bg-[#F2F7F6] p-4 sm:p-5">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#113D3A]">Minimax hint</h2>
-            {hintResult && (
-              <span className="text-xs tabular-nums text-[#3B6662]">
-                Depth {hintResult.depth} · {hintResult.nodes.toLocaleString()} nodes
-              </span>
-            )}
-          </div>
+          <h2 className="text-sm font-semibold text-[#113D3A]">Hint</h2>
 
           {hintLoading && (
             <p className="mt-2.5 text-sm text-[#2F5955]">
-              Analyzing legal moves with iterative-deepening alpha-beta search.
+              Finding recommended move...
             </p>
           )}
 
           {!hintLoading && hintResult && (
             <div className="mt-3 space-y-3">
-              <div className="flex items-center justify-between gap-3 border-b border-[#0F766E]/15 pb-3">
-                <div className="min-w-0">
-                  <div className="text-xs text-[#3B6662]">Recommended move</div>
-                  <div className="mt-0.5 text-base font-semibold text-[#0F2F2C] tabular-nums">
-                    {settings.notationStyle === 'traditional' && hintResult.candidates[0]?.traditionalNotation
-                      ? `${hintResult.candidates[0].traditionalNotation} (${squareToCoord(hintResult.bestMove.from)}→${squareToCoord(hintResult.bestMove.to)})`
-                      : `${PIECE_NAME[hintResult.bestPiece.type]} ${squareToCoord(hintResult.bestMove.from)} → ${squareToCoord(hintResult.bestMove.to)}`}
-                  </div>
+              <div className="min-w-0">
+                <div className="text-xs text-[#3B6662]">Recommended move</div>
+                <div className="mt-0.5 text-base font-semibold text-[#0F2F2C] tabular-nums">
+                  {settings.notationStyle === 'traditional' && hintResult.candidates[0]?.traditionalNotation
+                    ? `${hintResult.candidates[0].traditionalNotation} (${squareToCoord(hintResult.bestMove.from)}→${squareToCoord(hintResult.bestMove.to)})`
+                    : `${PIECE_NAME[hintResult.bestPiece.type]} ${squareToCoord(hintResult.bestMove.from)} → ${squareToCoord(hintResult.bestMove.to)}`}
                 </div>
-                <div className="text-right tabular-nums">
-                  <div className="text-xs text-[#3B6662]">Score</div>
-                  <div className="mt-0.5 text-base font-semibold text-[#0F766E]">
-                    {formatEvalScore(hintResult.redScore)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="text-xs text-[#3B6662]">Top evaluated candidates</div>
-                {hintResult.candidates.map((cand, idx) => (
-                  <div
-                    key={`${cand.notation}-${idx}`}
-                    className="flex items-center justify-between text-xs tabular-nums text-[#1A423E]"
-                  >
-                    <span className={idx === 0 ? 'font-semibold' : ''}>
-                      {idx + 1}.{' '}
-                      {settings.notationStyle === 'traditional' && cand.traditionalNotation
-                        ? cand.traditionalNotation
-                        : cand.notation}
-                    </span>
-                    <span className="font-medium text-[#2E5D58]">
-                      {formatEvalScore(cand.redScore)}
-                    </span>
-                  </div>
-                ))}
               </div>
 
               <button
