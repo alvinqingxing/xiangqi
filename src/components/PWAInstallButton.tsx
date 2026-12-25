@@ -17,7 +17,7 @@ export const PWAInstallButton: React.FC = () => {
         className="dojo-btn-accent inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Install App</span>
+        <span>Install</span>
       </button>
     );
   }
@@ -31,7 +31,7 @@ export const PWAInstallButton: React.FC = () => {
           className="dojo-btn-accent inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
         >
           <Share className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Install App</span>
+          <span>Install</span>
         </button>
 
         <Modal

@@ -930,59 +930,61 @@ export default function App() {
           {/* Left column: Player strip + Tactile board + Guidance/Hint strip */}
           <div className="w-full max-w-[580px] lg:max-w-[min(580px,calc((100vh-200px)*0.9038))]">
             {/* Player & Turn Status Strip */}
-            <div className="dojo-card mb-3 flex items-center justify-between gap-2 rounded-2xl px-4 py-3">
-              {/* Left Player */}
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-[#F4E6CA] text-xs font-bold shadow-xs ${
-                    leftSide === 'red'
-                      ? 'border-[#9E1B1B]/50 text-[#9E1B1B]'
-                      : 'border-[#1E1A17]/50 text-[#1E1A17]'
-                  }`}
-                  style={{ fontFamily: "'Noto Serif TC', Georgia, serif" }}
-                >
-                  {leftSide === 'red' ? '帥' : '將'}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                    {leftName}
+            <div className="dojo-card player-status-strip mb-3 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3">
+              <div className="player-status-grid">
+                {/* Turn / Status */}
+                <div className="player-status-center min-w-0 text-center">
+                  <div className="text-sm font-semibold text-[var(--text-primary)]">
+                    {centerStatusTitle}
                   </div>
                   <div className="text-xs tabular-nums text-[var(--text-muted)]">
-                    Captures: {leftCaptures}
+                    {centerStatusSubtitle}
                   </div>
                 </div>
-              </div>
 
-              {/* Center Turn / Status */}
-              <div className="min-w-0 text-center">
-                <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                  {centerStatusTitle}
+                {/* Left Player */}
+                <div className="player-status-left flex min-w-0 items-center gap-2 sm:gap-2.5">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-[#F4E6CA] text-xs font-bold shadow-xs ${
+                      leftSide === 'red'
+                        ? 'border-[#9E1B1B]/50 text-[#9E1B1B]'
+                        : 'border-[#1E1A17]/50 text-[#1E1A17]'
+                    }`}
+                    style={{ fontFamily: "'Noto Serif TC', Georgia, serif" }}
+                  >
+                    {leftSide === 'red' ? '帥' : '將'}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                      {leftName}
+                    </div>
+                    <div className="whitespace-nowrap text-xs tabular-nums text-[var(--text-muted)]">
+                      Captures: {leftCaptures}
+                    </div>
+                  </div>
                 </div>
-                <div className="truncate text-xs tabular-nums text-[var(--text-muted)]">
-                  {centerStatusSubtitle}
-                </div>
-              </div>
 
-              {/* Right Player */}
-              <div className="flex min-w-0 items-center justify-end gap-2.5">
-                <div className="min-w-0 text-right">
-                  <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                    {rightName}
+                {/* Right Player */}
+                <div className="player-status-right flex min-w-0 items-center justify-end gap-2 sm:gap-2.5">
+                  <div className="min-w-0 text-right">
+                    <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                      {rightName}
+                    </div>
+                    <div className="whitespace-nowrap text-xs tabular-nums text-[var(--text-muted)]">
+                      Captures: {rightCaptures}
+                    </div>
                   </div>
-                  <div className="text-xs tabular-nums text-[var(--text-muted)]">
-                    Captures: {rightCaptures}
-                  </div>
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-[#F4E6CA] text-xs font-bold shadow-xs ${
+                      rightSide === 'red'
+                        ? 'border-[#9E1B1B]/50 text-[#9E1B1B]'
+                        : 'border-[#1E1A17]/50 text-[#1E1A17]'
+                    }`}
+                    style={{ fontFamily: "'Noto Serif TC', Georgia, serif" }}
+                  >
+                    {rightSide === 'red' ? '帥' : '將'}
+                  </span>
                 </div>
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-[#F4E6CA] text-xs font-bold shadow-xs ${
-                    rightSide === 'red'
-                      ? 'border-[#9E1B1B]/50 text-[#9E1B1B]'
-                      : 'border-[#1E1A17]/50 text-[#1E1A17]'
-                  }`}
-                  style={{ fontFamily: "'Noto Serif TC', Georgia, serif" }}
-                >
-                  {rightSide === 'red' ? '帥' : '將'}
-                </span>
               </div>
             </div>
 

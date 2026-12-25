@@ -191,6 +191,49 @@
     box-shadow: var(--shadow-card);
   }
 
+  .player-status-strip {
+    container: status-strip / inline-size;
+  }
+
+  .player-status-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'status status'
+      'left   right';
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.625rem;
+  }
+
+  .player-status-center {
+    grid-area: status;
+    padding-block-end: 0.625rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .player-status-left {
+    grid-area: left;
+  }
+
+  .player-status-right {
+    grid-area: right;
+  }
+
+  @container status-strip (inline-size >= 30rem) {
+    .player-status-grid {
+      grid-template-columns: minmax(7.75rem, 1fr) minmax(0, auto) minmax(7.75rem, 1fr);
+      grid-template-areas: 'left status right';
+      column-gap: 0.75rem;
+      row-gap: 0;
+    }
+
+    .player-status-center {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+  }
+
   .dojo-btn-outline {
     background-color: var(--bg-control);
     border: 1px solid var(--border-control);
