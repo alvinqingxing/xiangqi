@@ -1,4 +1,4 @@
-# Xiangqi — Chinese Chess
+# Xiangqi 象棋 — Chinese Chess
 
 **Live site:** [xiangqionline.net](https://xiangqionline.net)
 
@@ -75,10 +75,6 @@ npm run clean
 ├── LICENSE                     # MIT License
 └── package.json
 ```
-
-## Credits
-
-Created by [Alvin Cheng-Hin Lim](https://alvinlim.dev).
 
 ## License
 
