@@ -839,11 +839,20 @@ export default function App() {
               className="h-9 w-9 shrink-0 rounded-[7px] shadow-xs"
             />
             <span className="flex flex-col leading-none">
-              <span
-                className="text-lg font-bold tracking-tight text-[var(--text-primary)]"
-                style={{ fontFamily: "'Fraunces', Georgia, serif" }}
-              >
-                Xiangqi
+              <span className="flex items-baseline gap-1.5">
+                <span
+                  className="text-lg font-bold tracking-tight text-[var(--text-primary)]"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
+                  Xiangqi
+                </span>
+                <span
+                  lang="zh-Hant"
+                  className="text-base font-semibold text-[var(--text-secondary)]"
+                  style={{ fontFamily: "'Noto Serif TC', Georgia, serif" }}
+                >
+                  象棋
+                </span>
               </span>
               <span className="mt-1 text-[10px] font-semibold tracking-[0.11em] uppercase text-[var(--text-muted)]">
                 Traditional Chinese Chess
